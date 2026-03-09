@@ -112,6 +112,7 @@ export function ProductForm({ mode, defaultValues, action }: ProductFormProps) {
                                         id="product-price"
                                         name="price"
                                         type="number"
+                                        value={field.value === 0 ? " " : field.value}
                                         step="0.01"
                                         aria-invalid={fieldState.invalid}
                                         placeholder="0.00"
@@ -137,6 +138,7 @@ export function ProductForm({ mode, defaultValues, action }: ProductFormProps) {
                                         id="product-stock"
                                         name="stock"
                                         type="number"
+                                        value={field.value === 0 ? " " : field.value}
                                         step="1"
                                         aria-invalid={fieldState.invalid}
                                         placeholder="0"

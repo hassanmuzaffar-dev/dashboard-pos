@@ -1,33 +1,49 @@
-import { getProducts } from "@/app/actions/products";
+import { getProducts, getFilteredProducts, getProductPages } from "@/app/actions/products";
 import Link from "next/link";
+import { Suspense } from "react";
 import { DataTable } from "./data-table";
 import { columns } from "./columns";
+import { TakeOrder } from "@/components/TakeOrder";
+import { ViewOrders } from "@/components/ViewOrders";
+import { Search } from "@/components/Search";
+import { Pagination } from "@/components/Pagination";
 
-export default async function Home() {
-  const products = await getProducts();
+export default async function Home(props: {
+  searchParams?: Promise<{
+    query?: string;
+    page?: string;
+  }>;
+}) {
+  const searchParams = await props.searchParams;
+  const query = searchParams?.query || "";
+  const currentPage = Number(searchParams?.page) || 1;
+
+  const [filteredProducts, totalPages, allProducts] = await Promise.all([
+    getFilteredProducts(query, currentPage),
+    getProductPages(query),
+    getProducts(),
+  ]);
 
   return (
     <div className="container mx-auto py-10">
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-2xl font-bold">Products</h1>
-        <Link href="/create" className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md">Create Product</Link>
+        <div className="flex gap-2">
+          <ViewOrders />
+          <TakeOrder products={allProducts} />
+          <Link href="/create" className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md">Create Product</Link>
+        </div>
       </div>
 
-      <div className="container mx-auto py-10">
-        <DataTable columns={columns} data={products} />
+      <div className="flex items-center py-4">
+        <Search placeholder="Search products..." />
       </div>
 
-      {/* <ul>
-        {getProducts().then((products) => (
-          products.map((product: Product) => (
-            <div key={product.id}>
-              <li>{product.name} - {product.price} - {product.stock} - {new Date(product.updatedAt).toDateString()}</li>
-              <DeleteButton id={product.id} />
-              <Link href={`/edit/${product.id}`}>Edit</Link>
-            </div>
-          ))
-        ))}
-      </ul> */}
+      <Suspense key={query + currentPage} fallback={<div className="h-24 flex items-center justify-center text-muted-foreground">Loading...</div>}>
+        <DataTable columns={columns} data={filteredProducts} />
+      </Suspense>
+
+      <Pagination totalPages={totalPages} />
     </div>
   );
 }
