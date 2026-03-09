@@ -1,4 +1,5 @@
 import { getProductById, updateProduct } from "@/app/actions/products";
+import { ProductForm } from "@/components/Form";
 
 export default async function EditProduct({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
@@ -7,14 +8,16 @@ export default async function EditProduct({ params }: { params: Promise<{ id: st
     const updateProductWithId = updateProduct.bind(null, Number(id));
 
     return (
-        <div>
-            <h1>Edit Product</h1>
-            <form action={updateProductWithId} >
-                <input type="text" name="name" placeholder="Name" defaultValue={product?.name} />
-                <input type="number" name="price" placeholder="Price" defaultValue={product?.price} />
-                <input type="number" name="stock" placeholder="Stock" defaultValue={product?.stock} />
-                <button type="submit">Update</button>
-            </form>
+        <div className="container mx-auto py-10 flex justify-center">
+            <ProductForm
+                mode="edit"
+                defaultValues={{
+                    name: product?.name ?? "",
+                    price: product?.price ?? 0,
+                    stock: product?.stock ?? 0,
+                }}
+                action={updateProductWithId}
+            />
         </div>
     );
 }

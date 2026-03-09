@@ -1,14 +1,23 @@
 import { getProducts } from "@/app/actions/products";
-import { Product } from "@/types/products";
 import Link from "next/link";
-import DeleteButton from "@/components/DeleteButton";
+import { DataTable } from "./data-table";
+import { columns } from "./columns";
 
-export default function Home() {
+export default async function Home() {
+  const products = await getProducts();
+
   return (
-    <div>
-      <h1>Products</h1>
-      <Link href="/create">Create Product</Link>
-      <ul>
+    <div className="container mx-auto py-10">
+      <div className="flex justify-between items-center mb-4">
+        <h1 className="text-2xl font-bold">Products</h1>
+        <Link href="/create" className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md">Create Product</Link>
+      </div>
+
+      <div className="container mx-auto py-10">
+        <DataTable columns={columns} data={products} />
+      </div>
+
+      {/* <ul>
         {getProducts().then((products) => (
           products.map((product: Product) => (
             <div key={product.id}>
@@ -18,7 +27,7 @@ export default function Home() {
             </div>
           ))
         ))}
-      </ul>
+      </ul> */}
     </div>
   );
 }
