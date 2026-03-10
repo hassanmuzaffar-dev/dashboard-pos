@@ -7,6 +7,10 @@ import { TakeOrder } from "@/components/TakeOrder";
 import { ViewOrders } from "@/components/ViewOrders";
 import { Search } from "@/components/Search";
 import { Pagination } from "@/components/Pagination";
+import SignOutButton from "@/components/signoutButton";
+import { getServerSession } from "next-auth";
+import { redirect } from "next/navigation";
+import { authOptions } from "@/lib/auth";
 
 export default async function Home(props: {
   searchParams?: Promise<{
@@ -14,6 +18,10 @@ export default async function Home(props: {
     page?: string;
   }>;
 }) {
+  const session = await getServerSession(authOptions);
+  if (!session) {
+    redirect("/login");
+  }
   const searchParams = await props.searchParams;
   const query = searchParams?.query || "";
   const currentPage = Number(searchParams?.page) || 1;
@@ -32,6 +40,7 @@ export default async function Home(props: {
           <ViewOrders />
           <TakeOrder products={allProducts} />
           <Link href="/create" className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md">Create Product</Link>
+          <SignOutButton />
         </div>
       </div>
 
