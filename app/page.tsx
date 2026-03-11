@@ -1,4 +1,5 @@
 import { getProducts, getFilteredProducts, getProductPages } from "@/app/actions/products";
+export const revalidate = 30;
 import Link from "next/link";
 import { Suspense } from "react";
 import { DataTable } from "./data-table";
